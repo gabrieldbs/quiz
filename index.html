@@ -44,20 +44,7 @@
       text-align: center;
       color: #53665c;
     }
-    
-    .question-image {
-  display: block;
-  width: 100%;
-  max-height: 250px;
-  margin: 15px auto;
-  object-fit: contain;
-  border-radius: 10px;
-}
 
-.question-image.hidden {
-  display: none;
-}
-    
     .progress {
       font-size: 0.9rem;
       font-weight: bold;
@@ -111,6 +98,19 @@
       line-height: 1.5;
     }
 
+    .question-image {
+      display: block;
+      width: 100%;
+      max-height: 300px;
+      margin: 15px auto;
+      object-fit: contain;
+      border-radius: 10px;
+    }
+
+    .question-image.hidden {
+      display: none;
+    }
+
     button {
       width: 100%;
       padding: 14px;
@@ -148,7 +148,6 @@
     <h1>🎄 Christmas Quiz</h1>
     <p class="subtitle">Argentine and Spanish Curiosities</p>
 
-    <!-- Pantalla inicial -->
     <section id="start">
       <h2>Welcome! 🎄</h2>
 
@@ -166,7 +165,6 @@
       <button id="start-button" type="button">Start quiz</button>
     </section>
 
-    <!-- Preguntas -->
     <section id="quiz" class="hidden">
       <p class="progress" id="progress"></p>
       <h2 id="question"></h2>
@@ -174,15 +172,16 @@
       <div class="options" id="options"></div>
 
       <p class="feedback" id="feedback" aria-live="polite"></p>
-      
-      <img id="question-image" class="question-image hidden" alt="">  
+
+      <!-- La imagen aparece después de responder. -->
+      <img id="question-image" class="question-image hidden" alt="">
+
       <button id="check-button" type="button">Check answer</button>
       <button id="next-button" class="hidden" type="button">
         Next question
       </button>
     </section>
 
-    <!-- Resultado final -->
     <section id="results" class="hidden">
       <h2>Quiz completed! 🎉</h2>
       <p id="score"></p>
@@ -212,7 +211,9 @@
           "Athens — Greece"
         ],
         answer: 6,
-        explanation: "The expected answer is Amsterdam."
+        explanation: "The expected answer is Amsterdam.",
+        image: "sanmart.jpg",
+        imageAlt: "José de San Martín"
       },
       {
         question:
@@ -227,7 +228,9 @@
           "The United Kingdom"
         ],
         answer: 2,
-        explanation: "Queen Máxima was born in Buenos Aires."
+        explanation: "Queen Máxima was born in Buenos Aires.",
+        image: "maxima.jfif",
+        imageAlt: "Queen Máxima"
       },
       {
         question:
@@ -239,14 +242,18 @@
           "They are written entirely backwards."
         ],
         answer: 1,
-        explanation: "'Los Orozco' is a song by León Gieco."
+        explanation: "'Los Orozco' is a song by León Gieco.",
+        image: "oros.png",
+        imageAlt: "Image related to the song Los Orozco"
       },
       {
         question:
           "How many sovereign countries have Spanish as an official language?",
         options: ["20", "21", "25", "18"],
         answer: 0,
-        explanation: "Spanish is an official language in 20 sovereign countries."
+        explanation: "Spanish is an official language in 20 sovereign countries.",
+        image: "hispa.jfif",
+        imageAlt: "Image related to Spanish-speaking countries"
       },
       {
         question:
@@ -258,14 +265,18 @@
           "Eat lentils before midnight"
         ],
         answer: 0,
-        explanation: "The tradition is to eat one grape for each midnight chime."
+        explanation: "The tradition is to eat one grape for each midnight chime.",
+        image: "uvas.avif",
+        imageAlt: "Grapes for New Year's Eve"
       },
       {
         question:
           "Which Spanish city has become particularly famous for its Christmas lights?",
         options: ["Madrid", "Málaga", "Vigo", "Valencia"],
         answer: 2,
-        explanation: "Vigo is famous for its spectacular Christmas lights."
+        explanation: "Vigo is famous for its spectacular Christmas lights.",
+        image: "vigo.jfif",
+        imageAlt: "Christmas lights in Vigo"
       },
       {
         question:
@@ -289,7 +300,9 @@
           "A sleeping king"
         ],
         answer: 1,
-        explanation: "The figure is known as the caganer."
+        explanation: "The figure is known as the caganer.",
+        image: "cagar.jfif",
+        imageAlt: "A caganer figure"
       },
       {
         question:
@@ -302,36 +315,40 @@
           "Pablo Picasso"
         ],
         answer: 4,
-        explanation: "Pablo Picasso did not visit Argentina."
+        explanation: "Pablo Picasso did not visit Argentina.",
+        image: "pica.jfif",
+        imageAlt: "Pablo Picasso"
       },
       {
         question:
           "Spain and Argentina share a sweet treat that is traditionally eaten at Christmas. Which one is it?",
         options: [
           "Churros",
-          "Turron",
+          "Turrón",
           "Ice cream",
           "Medialunas",
           "Pancakes"
         ],
         answer: 1,
         explanation:
-          "Turrón is traditionally enjoyed at Christmas in both Spain and Argentina."
+          "Turrón is traditionally enjoyed at Christmas in both Spain and Argentina.",
+        image: "turron.jfif",
+        imageAlt: "Turrón"
       },
       {
         question:
           "Which of these dishes is often served cold at Christmas in Argentina?",
-          image: "vitel.jfif",
-          imageAlt: "Pieces of turrón",
         options: [
-          "Vitel tone",
+          "Vitel toné",
           "Gazpacho",
           "Paella",
           "Fish and chips"
         ],
         answer: 0,
         explanation:
-          "Vitel toné is made with sliced veal and a creamy tuna sauce."
+          "Vitel toné is made with sliced veal and a creamy tuna sauce.",
+        image: "vitel.jfif",
+        imageAlt: "Vitel toné"
       },
       {
         question:
@@ -357,7 +374,9 @@
         ],
         answer: 1,
         explanation:
-          "'El Gordo' refers to the top prize in the Christmas lottery."
+          "'El Gordo' refers to the top prize in the Christmas lottery.",
+        image: "gorod.jfif",
+        imageAlt: "Image related to the Christmas lottery"
       }
     ];
 
@@ -371,6 +390,7 @@
     const question = document.getElementById("question");
     const options = document.getElementById("options");
     const feedback = document.getElementById("feedback");
+    const questionImage = document.getElementById("question-image");
     const checkButton = document.getElementById("check-button");
     const nextButton = document.getElementById("next-button");
 
@@ -383,10 +403,11 @@
       options.innerHTML = "";
       feedback.textContent = "";
 
-      const image = document.getElementById("question-image");
-      image.classList.add("hidden");
-      image.removeAttribute("src");
-      image.alt = "";
+      // Oculta la imagen de la pregunta anterior.
+      questionImage.classList.add("hidden");
+      questionImage.removeAttribute("src");
+      questionImage.alt = "";
+
       checkButton.classList.remove("hidden");
       nextButton.classList.add("hidden");
 
@@ -428,12 +449,12 @@
           `❌ Not quite. The correct answer is: ` +
           `${item.options[item.answer]}. ${item.explanation}`;
       }
-      const image = document.getElementById("question-image");
-      
+
+      // Muestra la imagen solamente después de responder.
       if (item.image) {
-        image.src = item.image;
-        image.alt = item.imageAlt || "";
-        image.classList.remove("hidden");
+        questionImage.src = item.image;
+        questionImage.alt = item.imageAlt || "";
+        questionImage.classList.remove("hidden");
       }
 
       document.querySelectorAll('input[name="answer"]').forEach(input => {
