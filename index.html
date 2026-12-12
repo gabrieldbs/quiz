@@ -44,7 +44,20 @@
       text-align: center;
       color: #53665c;
     }
+    
+    .question-image {
+  display: block;
+  width: 100%;
+  max-height: 250px;
+  margin: 15px auto;
+  object-fit: contain;
+  border-radius: 10px;
+}
 
+.question-image.hidden {
+  display: none;
+}
+    
     .progress {
       font-size: 0.9rem;
       font-weight: bold;
@@ -161,7 +174,8 @@
       <div class="options" id="options"></div>
 
       <p class="feedback" id="feedback" aria-live="polite"></p>
-
+      
+      <img id="question-image" class="question-image hidden" alt="">  
       <button id="check-button" type="button">Check answer</button>
       <button id="next-button" class="hidden" type="button">
         Next question
@@ -295,7 +309,7 @@
           "Spain and Argentina share a sweet treat that is traditionally eaten at Christmas. Which one is it?",
         options: [
           "Churros",
-          "Turrón",
+          "Turron",
           "Ice cream",
           "Medialunas",
           "Pancakes"
@@ -307,8 +321,10 @@
       {
         question:
           "Which of these dishes is often served cold at Christmas in Argentina?",
+          image: "vitel.jfif",
+          imageAlt: "Pieces of turrón",
         options: [
-          "Vitel toné",
+          "Vitel tone",
           "Gazpacho",
           "Paella",
           "Fish and chips"
@@ -367,6 +383,10 @@
       options.innerHTML = "";
       feedback.textContent = "";
 
+      const image = document.getElementById("question-image");
+      image.classList.add("hidden");
+      image.removeAttribute("src");
+      image.alt = "";
       checkButton.classList.remove("hidden");
       nextButton.classList.add("hidden");
 
@@ -407,6 +427,13 @@
         feedback.textContent =
           `❌ Not quite. The correct answer is: ` +
           `${item.options[item.answer]}. ${item.explanation}`;
+      }
+      const image = document.getElementById("question-image");
+      
+      if (item.image) {
+        image.src = item.image;
+        image.alt = item.imageAlt || "";
+        image.classList.remove("hidden");
       }
 
       document.querySelectorAll('input[name="answer"]').forEach(input => {
