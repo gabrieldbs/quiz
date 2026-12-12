@@ -77,9 +77,19 @@
       background: #e9f6ee;
     }
 
-    input {
+    input[type="radio"] {
       margin-top: 3px;
       accent-color: #16815b;
+    }
+
+    input[type="text"] {
+      display: block;
+      width: 100%;
+      margin-top: 10px;
+      padding: 13px;
+      border: 1px solid #d4ded8;
+      border-radius: 10px;
+      font-size: 1rem;
     }
 
     .feedback {
@@ -125,7 +135,26 @@
     <h1>🎄 Christmas Quiz</h1>
     <p class="subtitle">Argentine and Spanish Curiosities</p>
 
-    <section id="quiz">
+    <!-- Pantalla inicial -->
+    <section id="start">
+      <h2>Welcome! 🎄</h2>
+
+      <label for="player-name">What is your name?</label>
+      <input
+        id="player-name"
+        type="text"
+        maxlength="80"
+        placeholder="Enter your name"
+      >
+
+      <p class="feedback" id="start-feedback" aria-live="polite"></p>
+      <p>Your name and score will be saved for the quiz organizer.</p>
+
+      <button id="start-button" type="button">Start quiz</button>
+    </section>
+
+    <!-- Preguntas -->
+    <section id="quiz" class="hidden">
       <p class="progress" id="progress"></p>
       <h2 id="question"></h2>
 
@@ -139,6 +168,7 @@
       </button>
     </section>
 
+    <!-- Resultado final -->
     <section id="results" class="hidden">
       <h2>Quiz completed! 🎉</h2>
       <p id="score"></p>
@@ -147,6 +177,10 @@
   </main>
 
   <script>
+    const SHEET_URL = "https://script.google.com/macros/s/AKfycbyPLkWQfLjWgiPtMRrLDwzBg_UJKJxjhDTiaw-CCCtRCASZAUUU5-g5VTwAJVo84eu0bQ/exec";
+
+    let playerName = "";
+
     const questions = [
       {
         question:
@@ -257,32 +291,32 @@
         explanation: "Pablo Picasso did not visit Argentina."
       },
       {
-  question:
-    "Spain and Argentina share a sweet treat that is traditionally eaten at Christmas. Which one is it?",
-  options: [
-    "Churros",
-    "Turrón",
-    "Ice cream",
-    "Medialunas",
-    "Pancakes"
-  ],
-  answer: 1,
-  explanation:
-    "Turrón is traditionally enjoyed at Christmas in both Spain and Argentina."
-},
+        question:
+          "Spain and Argentina share a sweet treat that is traditionally eaten at Christmas. Which one is it?",
+        options: [
+          "Churros",
+          "Turrón",
+          "Ice cream",
+          "Medialunas",
+          "Pancakes"
+        ],
+        answer: 1,
+        explanation:
+          "Turrón is traditionally enjoyed at Christmas in both Spain and Argentina."
+      },
       {
-  question:
-    "Which of these dishes is often served cold at Christmas in Argentina?",
-  options: [
-    "Vitel toné",
-    "Gazpacho",
-    "Paella",
-    "Fish and chips"
-  ],
-  answer: 0,
-  explanation:
-    "Vitel toné is made with sliced veal and a creamy tuna sauce."
-},
+        question:
+          "Which of these dishes is often served cold at Christmas in Argentina?",
+        options: [
+          "Vitel toné",
+          "Gazpacho",
+          "Paella",
+          "Fish and chips"
+        ],
+        answer: 0,
+        explanation:
+          "Vitel toné is made with sliced veal and a creamy tuna sauce."
+      },
       {
         question:
           "Which statement about Spain's national anthem, the Marcha Real, is true?",
@@ -296,24 +330,25 @@
         explanation: "The Marcha Real has no official lyrics."
       },
       {
-  question:
-    "What is 'El Gordo' ('The Fat') during Christmas in Spain and Argentina?",
-  options: [
-    "A traditional Christmas dessert",
-    "A lottery prize",
-    "A character in a nativity scene",
-    "A New Year's Eve dance",
-    "Santa Claus"
-  ],
-  answer: 1,
-  explanation:
-    "'El Gordo' refers to the top prize in the Christmas lottery."
-}
+        question:
+          "What is 'El Gordo' ('The Fat') during Christmas in Spain and Argentina?",
+        options: [
+          "A traditional Christmas dessert",
+          "A lottery prize",
+          "A character in a nativity scene",
+          "A New Year's Eve dance",
+          "Santa Claus"
+        ],
+        answer: 1,
+        explanation:
+          "'El Gordo' refers to the top prize in the Christmas lottery."
+      }
     ];
 
     let currentQuestion = 0;
     let score = 0;
 
+    const start = document.getElementById("start");
     const quiz = document.getElementById("quiz");
     const results = document.getElementById("results");
     const progress = document.getElementById("progress");
@@ -353,7 +388,9 @@
     }
 
     function checkAnswer() {
-      const selected = document.querySelector('input[name="answer"]:checked');
+      const selected = document.querySelector(
+        'input[name="answer"]:checked'
+      );
 
       if (!selected) {
         feedback.textContent = "Please select an answer first.";
@@ -378,6 +415,7 @@
 
       checkButton.classList.add("hidden");
       nextButton.classList.remove("hidden");
+
       nextButton.textContent =
         currentQuestion === questions.length - 1
           ? "See results"
@@ -390,27 +428,67 @@
       if (currentQuestion < questions.length) {
         showQuestion();
       } else {
+        saveResult();
+
         quiz.classList.add("hidden");
         results.classList.remove("hidden");
+
         document.getElementById("score").textContent =
-          `Your final score: ${score} / ${questions.length}`;
+          `${playerName}, your final score: ${score} / ${questions.length}`;
       }
+    }
+
+    function saveResult() {
+      fetch(SHEET_URL, {
+        method: "POST",
+        mode: "no-cors",
+        headers: {
+          "Content-Type": "text/plain"
+        },
+        body: JSON.stringify({
+          name: playerName,
+          score: score,
+          total: questions.length
+        })
+      }).catch(() => {
+        console.error("The result could not be sent.");
+      });
     }
 
     function restartQuiz() {
       currentQuestion = 0;
       score = 0;
+      playerName = "";
+
+      document.getElementById("player-name").value = "";
+      document.getElementById("start-feedback").textContent = "";
+
       results.classList.add("hidden");
+      start.classList.remove("hidden");
+    }
+
+    document.getElementById("start-button").addEventListener("click", () => {
+      const input = document.getElementById("player-name");
+      const message = document.getElementById("start-feedback");
+
+      playerName = input.value.trim();
+
+      if (!playerName) {
+        message.textContent = "Please enter your name.";
+        return;
+      }
+
+      message.textContent = "";
+      start.classList.add("hidden");
       quiz.classList.remove("hidden");
       showQuestion();
-    }
+    });
 
     checkButton.addEventListener("click", checkAnswer);
     nextButton.addEventListener("click", nextQuestion);
+
     document.getElementById("restart-button")
       .addEventListener("click", restartQuiz);
-
-    showQuestion();
   </script>
 </body>
 </html>
